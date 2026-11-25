@@ -1,0 +1,10 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  public-surface:
+    uses: astrozi-ai/.github/.github/workflows/public-surface.yml@main

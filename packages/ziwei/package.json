@@ -1,0 +1,50 @@
+{
+  "name": "@iching/ziwei",
+  "version": "0.3.0",
+  "description": "紫微斗数确定性排盘：命宫、五行局、安星、四化、亮度、大限小限流年。只有盘面事实，不含解读。",
+  "keywords": [
+    "ziwei",
+    "紫微斗数",
+    "astrology",
+    "chart"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./view": {
+      "types": "./dist/view/index.d.ts",
+      "import": "./dist/view/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/astrozi-ai/ziwei.git",
+    "directory": "packages/ziwei"
+  },
+  "homepage": "https://github.com/astrozi-ai/ziwei#readme",
+  "bugs": "https://github.com/astrozi-ai/ziwei/issues",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "dependencies": {
+    "@iching/core": "0.4.0"
+  },
+  "peerDependencies": {
+    "zod": "^4.6.0"
+  }
+}

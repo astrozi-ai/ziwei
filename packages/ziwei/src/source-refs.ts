@@ -107,6 +107,11 @@ export const ZIWEI_TABLE_SOURCES = Object.freeze({
     "analysis/dayun.ts#buildSihuaSet（大限宫干）",
     "大限四化：大限宫干按十干四化表化星，落在本命盘该星所在宫；四化表与生年四化同表，异说见 birthYearSihua。",
   ),
+  palaceStemSihua: ref(
+    "unresolved",
+    "constants/master-stars.ts#FLYING_PALACE_SIHUA",
+    "宫干飞化：十二宫各以宫干按十干四化表化星，落在本命盘该星所在宫。宫干飞化与生年四化同表是 AstroZi 现行做法，没有书证；表本身的异说见 birthYearSihua。",
+  ),
   yearlyFortune: ref(
     "unresolved",
     "time-calculations.ts#getFleetingYear；analysis/dayun.ts#buildSihuaSet",
@@ -131,7 +136,22 @@ export const ZIWEI_TABLE_SOURCES = Object.freeze({
   douJun: ref(
     "unresolved",
     "calculations/palace-calculations.ts#getInnateDauPalaceIndex",
-    "斗君：子年斗君从子宫起正月逆数到生月，再从该宫起子时顺数到生时；流年斗君为子年斗君按流年地支顺移，即该年流月正月所在宫。王亭之《中州派紫微斗数讲义》同此算法（原文未入库核对）。AstroZi 有子年斗君函数但未输出，本包输出子年斗君并新增流年斗君。author_guidance: AstroZi, 2026-12-02。",
+    "斗君：子年斗君从子宫起正月逆数到生月，再从该宫起子时顺数到生时；流年斗君为子年斗君按流年地支顺移。本包的流月不从斗君起，见 monthlyFortune。王亭之《中州派紫微斗数讲义》同此算法（原文未入库核对）。AstroZi 有子年斗君函数但未输出，本包输出子年斗君并新增流年斗君。author_guidance: AstroZi, 2026-12-02。",
+  ),
+  monthlyFortune: ref(
+    "unresolved",
+    "mobile components/ziwei/chart/ZiweiChart.tsx 与 webapp components/chart/ziwei/ziwei-chart-layout.ts（流月标签 rotateCounterClockwise）；shared domain/ziwei/selector-months.ts#getZiweiMonthGanzhi",
+    "流月：正月落流年财帛宫（流年命宫逆数第五宫），二月起按地支逆排；流月干支为月建（正月寅）配流年天干五虎遁，同 palaceStems；流月四化按流月天干，四化表同生年四化。闰月的流月排法未裁定，本包拒绝闰月输入。起宫与排月方向尚无书源，书源对上后再改。author_guidance: AstroZi, 2026-12-03。",
+  ),
+  palaceNetwork: ref(
+    "unresolved",
+    "sanhe/palace-network.ts#getSanhePalaceNetwork",
+    "三方四正：以某宫为本宫，取本宫、财帛位（地支下标 +8）、官禄位（+4）为三方，加对宫迁移位（+6）为四正；夹宫取左右两邻（-1、+1）。AstroZi 现行做法，代码里没有书证。",
+  ),
+  emptyPalaceBorrowing: ref(
+    "unresolved",
+    "sanhe/star-index.ts#findSanheEmptyPalaceBorrowing",
+    "空宫借星：本宫无主星时借对宫主星；只借主星、不借辅星是 AstroZi 的取法，对宫也无主星时不借。AstroZi 现行做法，代码里没有书证。",
   ),
   laiyinPalace: ref("unresolved", "system/ZiweiCalculatorSingleton.ts（来因宫内联）", "寅到亥十宫中宫干与生年天干相同者。"),
 } satisfies Record<string, ZiweiTableSourceRef>);

@@ -10,6 +10,7 @@ import {
   ziweiChartSnapshotSchema,
   type ZiweiChartSnapshot,
 } from "./snapshot.ts";
+import { starPalaceOf } from "./palace-stem-sihua.ts";
 import { supportStarLandings } from "./support-stars.ts";
 
 /**
@@ -31,7 +32,7 @@ export const ziweiYearlyFortuneSchema = z
     majorPeriodPalaceIndex: z.number().int().min(0).max(11).nullable(),
     /**
      * 流年斗君：从流年太岁宫起正月，逆数到生月，再从该宫起子时顺数到生时，即子年斗君顺移流年地支序。
-     * 也是这一年流月正月所在的宫。
+     * 流月不从斗君起，见 `calculateZiweiMonthlyFortunes`。
      */
     douJunPalaceIndex: z.number().int().min(0).max(11),
     /** 流年天干的禄权科忌各落本命盘哪一宫（四化表取盘上声明的 `sihuaTable`）。 */
@@ -61,11 +62,6 @@ export function calculateZiweiYearlyFortune(chart: ZiweiChartSnapshot, year: num
   const minorPeriodPalaceIndex = snapshot.palaces.findIndex((p) => p.minorPeriodAges.includes(age));
   const major = snapshot.palaces.find((p) => p.majorPeriod.startAge <= age && age <= p.majorPeriod.endAge);
 
-  const starPalace = new Map<string, number>();
-  for (const palace of snapshot.palaces) {
-    for (const star of [...palace.mainStars, ...palace.auxiliaryStars]) starPalace.set(star.name, palace.branchIndex);
-  }
-
   return ziweiYearlyFortuneSchema.parse({
     year,
     stem,
@@ -75,7 +71,7 @@ export function calculateZiweiYearlyFortune(chart: ZiweiChartSnapshot, year: num
     minorPeriodPalaceIndex,
     majorPeriodPalaceIndex: major?.branchIndex ?? null,
     douJunPalaceIndex: (snapshot.ziYearDouJunIndex + palaceIndex) % 12,
-    sihua: sihuaLandings(stem, starPalace, snapshot.conventions.sihuaTable),
+    sihua: sihuaLandings(stem, starPalaceOf(snapshot), snapshot.conventions.sihuaTable),
     supportStars: supportStarLandings("年", stem, branch),
   });
 }

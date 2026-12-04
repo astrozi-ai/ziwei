@@ -1,0 +1,24 @@
+{
+  "name": "ziwei-monorepo",
+  "private": true,
+  "packageManager": "bun@1.4.5",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "check:source": "bun scripts/check-source.ts",
+    "lint": "biome lint --diagnostic-level=error .",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p packages/ziwei/tsconfig.build.json",
+    "test": "bun --bun vitest run",
+    "check": "bun run check:source && bun run lint && bun run typecheck && bun run build && bun run test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@types/bun": "1.4.5",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
+  }
+}

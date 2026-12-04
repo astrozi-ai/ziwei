@@ -4,12 +4,12 @@
   "version": "0.3.0",
   "source": {
     "repository": "fortune-algo",
-    "commit": "466292b8da4b79995396bcbfa4e71e7b8152ecaa",
+    "commit": "2754b9e0fc08290cd563c30c214dab8f0527d2b2",
     "path": "open/ziwei",
     "dirty": false
   },
   "tree": {
     "algorithm": "sha256",
-    "digest": "56f9b5d42a3112b933cac5fded8d51e3790c5f209d5ba56b04718a445e3a2359"
+    "digest": "60ffa039129132f3f43b812640024934de05b59e71a2fcb67cb7e3e489a18908"
   }
 }

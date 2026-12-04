@@ -107,6 +107,25 @@ export const ZIWEI_MINOR_PERIOD_PALACE_LABELS = Object.freeze([
 ] as const);
 
 /**
+ * 流月标签：正月 … 十月、冬月、腊月（第 11、12 月按 AstroZi 现行写法，author_guidance: AstroZi, 2026-12-04）。锚宫是流年财帛宫（正月所在宫），用 {@link palaceLabelsFrom} 排到十二宫上即按地支逆排；
+ * 锚宫可取 `calculateZiweiMonthlyFortunes(chart, year)[0].palaceIndex`。
+ */
+export const ZIWEI_MONTHLY_LABELS = Object.freeze([
+  "正月",
+  "二月",
+  "三月",
+  "四月",
+  "五月",
+  "六月",
+  "七月",
+  "八月",
+  "九月",
+  "十月",
+  "冬月",
+  "腊月",
+] as const);
+
+/**
  * 把一套十二宫名按锚宫排到十二地支宫上：锚宫得第 0 个名字，其余逆数（与本命宫名同一走法）。
  * 返回按地支下标（0=子 … 11=亥）排的 12 个名字。
  */

@@ -91,8 +91,8 @@ function lunarFactsOf(input: Omit<ZiweiChartInput, "conventions"> & { convention
   return { year, yearStem, yearBranch, month, isLeapMonth, day, placementMonth, hourBranch, hourIndex: BRANCHES.indexOf(hourBranch) };
 }
 
-/** 五虎遁：年干定寅宫天干，其余宫依次顺推。 */
-function palaceStemOf(yearStem: string, palaceIndex: number): StemName {
+/** 五虎遁：年干定寅宫天干，其余宫依次顺推。流月干支同用此法（正月建寅）。 */
+export function palaceStemOf(yearStem: string, palaceIndex: number): StemName {
   const yinStemByYearStem: Record<string, number> = { 甲: 2, 己: 2, 乙: 4, 庚: 4, 丙: 6, 辛: 6, 丁: 8, 壬: 8, 戊: 0, 癸: 0 };
   const start = yinStemByYearStem[yearStem];
   const stem = start === undefined ? undefined : STEMS[(start + ((palaceIndex - 2 + 12) % 12)) % 10];

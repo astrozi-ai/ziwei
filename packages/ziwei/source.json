@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "package": "@iching/ziwei",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "source": {
     "repository": "fortune-algo",
-    "commit": "2754b9e0fc08290cd563c30c214dab8f0527d2b2",
+    "commit": "cfc23a926647e87d397ba8f8e9b733111d88ddf5",
     "path": "open/ziwei",
     "dirty": false
   },
   "tree": {
     "algorithm": "sha256",
-    "digest": "60ffa039129132f3f43b812640024934de05b59e71a2fcb67cb7e3e489a18908"
+    "digest": "f63cffd30df8aa6b511ebb143e8284c8867ab10fd77008819a1234f4a6ade232"
   }
 }

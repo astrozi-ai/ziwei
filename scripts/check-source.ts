@@ -18,77 +18,97 @@ import { join, resolve } from "node:path";
 export const SOURCE_FILE = "source.json";
 
 export interface SourceRecord {
-  schemaVersion: 1;
-  package: string;
-  version: string;
-  source: { repository: string; commit: string; path: string; dirty: boolean };
-  tree: { algorithm: "sha256"; digest: string };
+	schemaVersion: 1;
+	package: string;
+	version: string;
+	source: { repository: string; commit: string; path: string; dirty: boolean };
+	tree: { algorithm: "sha256"; digest: string };
 }
 
 function gitFiles(root: string, prefix: string): string[] {
-  const args = ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", prefix];
-  const out = Bun.spawnSync(args, { cwd: root, stdout: "pipe", stderr: "pipe" });
-  if (out.exitCode !== 0) throw new Error(`git ls-files failed in ${root}: ${out.stderr.toString().trim()}`);
-  return [...new Set(out.stdout.toString().split("\0").filter(Boolean))];
+	const args = [
+		"git",
+		"ls-files",
+		"-z",
+		"--cached",
+		"--others",
+		"--exclude-standard",
+		"--",
+		prefix,
+	];
+	const out = Bun.spawnSync(args, { cwd: root, stdout: "pipe", stderr: "pipe" });
+	if (out.exitCode !== 0)
+		throw new Error(`git ls-files failed in ${root}: ${out.stderr.toString().trim()}`);
+	return [...new Set(out.stdout.toString().split("\0").filter(Boolean))];
 }
 
 /** Package-relative POSIX paths the digest covers. */
 export function packageFiles(root: string, dir: string): string[] {
-  const prefix = `packages/${dir}/`;
-  return gitFiles(root, prefix)
-    .filter((path) => existsSync(join(root, path)))
-    .map((path) => path.slice(prefix.length))
-    .filter((path) => path !== SOURCE_FILE);
+	const prefix = `packages/${dir}/`;
+	return gitFiles(root, prefix)
+		.filter((path) => existsSync(join(root, path)))
+		.map((path) => path.slice(prefix.length))
+		.filter((path) => path !== SOURCE_FILE);
 }
 
 /** sha256 over sorted (path, bytes) pairs; each pair is framed by its path and byte length. */
 export function treeDigest(files: Iterable<readonly [string, Uint8Array]>): string {
-  const hash = createHash("sha256");
-  const sorted = [...files].sort(([a], [b]) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
-  for (const [path, bytes] of sorted) {
-    hash.update(`${path}\0${bytes.byteLength}\0`);
-    hash.update(bytes);
-  }
-  return hash.digest("hex");
+	const hash = createHash("sha256");
+	const sorted = [...files].sort(([a], [b]) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
+	for (const [path, bytes] of sorted) {
+		hash.update(`${path}\0${bytes.byteLength}\0`);
+		hash.update(bytes);
+	}
+	return hash.digest("hex");
 }
 
 export function digestPackage(root: string, dir: string): string {
-  const packageDir = join(root, "packages", dir);
-  return treeDigest(packageFiles(root, dir).map((path) => [path, readFileSync(join(packageDir, path))] as const));
+	const packageDir = join(root, "packages", dir);
+	return treeDigest(
+		packageFiles(root, dir).map((path) => [path, readFileSync(join(packageDir, path))] as const),
+	);
 }
 
 function readJson<T>(path: string): T {
-  return JSON.parse(readFileSync(path, "utf8")) as T;
+	return JSON.parse(readFileSync(path, "utf8")) as T;
 }
 
 /** Problems with one exported package; empty when it matches its source.json. */
 export function checkPackage(root: string, dir: string): string[] {
-  const packageDir = join(root, "packages", dir);
-  const record = readJson<SourceRecord>(join(packageDir, SOURCE_FILE));
-  const manifest = readJson<{ name?: string; version?: string }>(join(packageDir, "package.json"));
-  const problems: string[] = [];
-  if (manifest.name !== record.package || manifest.version !== record.version) {
-    problems.push(`package.json is ${manifest.name}@${manifest.version}, ${SOURCE_FILE} says ${record.package}@${record.version}`);
-  }
-  const actual = digestPackage(root, dir);
-  if (record.tree.algorithm !== "sha256" || actual !== record.tree.digest) {
-    problems.push(`tree digest ${actual} differs from ${SOURCE_FILE}; change the source and export again`);
-  }
-  return problems;
+	const packageDir = join(root, "packages", dir);
+	const record = readJson<SourceRecord>(join(packageDir, SOURCE_FILE));
+	const manifest = readJson<{ name?: string; version?: string }>(join(packageDir, "package.json"));
+	const problems: string[] = [];
+	if (manifest.name !== record.package || manifest.version !== record.version) {
+		problems.push(
+			`package.json is ${manifest.name}@${manifest.version}, ${SOURCE_FILE} says ${record.package}@${record.version}`,
+		);
+	}
+	const actual = digestPackage(root, dir);
+	if (record.tree.algorithm !== "sha256" || actual !== record.tree.digest) {
+		problems.push(
+			`tree digest ${actual} differs from ${SOURCE_FILE}; change the source and export again`,
+		);
+	}
+	return problems;
 }
 
 /** Every packages/<dir> with a source.json; a package without one was not exported. */
 export function checkRepository(root: string): string[] {
-  const packagesDir = join(root, "packages");
-  if (!existsSync(packagesDir)) return [];
-  return readdirSync(packagesDir, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && existsSync(join(packagesDir, entry.name, SOURCE_FILE)))
-    .flatMap((entry) => checkPackage(root, entry.name).map((problem) => `packages/${entry.name}: ${problem}`));
+	const packagesDir = join(root, "packages");
+	if (!existsSync(packagesDir)) return [];
+	return readdirSync(packagesDir, { withFileTypes: true })
+		.filter(
+			(entry) => entry.isDirectory() && existsSync(join(packagesDir, entry.name, SOURCE_FILE)),
+		)
+		.flatMap((entry) =>
+			checkPackage(root, entry.name).map((problem) => `packages/${entry.name}: ${problem}`),
+		);
 }
 
 if (import.meta.main) {
-  const problems = checkRepository(resolve(process.argv[2] ?? "."));
-  for (const problem of problems) console.error(problem);
-  if (problems.length > 0) process.exit(1);
-  console.log("source check: every exported package matches its source.json");
+	const problems = checkRepository(resolve(process.argv[2] ?? "."));
+	for (const problem of problems) console.error(problem);
+	if (problems.length > 0) process.exit(1);
+	console.log("source check: every exported package matches its source.json");
 }

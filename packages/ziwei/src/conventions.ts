@@ -22,7 +22,9 @@ export const ziweiYearBoundarySchema = z.enum(["lunar-new-year"]);
  *
  * author_guidance: AstroZi, 2026-12-02
  */
-export const DEFAULT_ZIWEI_YEAR_BOUNDARY = "lunar-new-year" as const satisfies z.infer<typeof ziweiYearBoundarySchema>;
+export const DEFAULT_ZIWEI_YEAR_BOUNDARY = "lunar-new-year" as const satisfies z.infer<
+	typeof ziweiYearBoundarySchema
+>;
 
 /**
  * 闰月怎么安星（命宫、身宫、左辅右弼、天刑天姚、月系杂曜都读同一个月份）：
@@ -32,13 +34,22 @@ export const DEFAULT_ZIWEI_YEAR_BOUNDARY = "lunar-new-year" as const satisfies z
  *
  * 月序数落盘本身会产生重盘（不同出生时刻排出同一张盘），三种口径只是决定闰月归哪一个月。
  */
-export const ziweiLeapMonthRuleSchema = z.enum(["as-current-month", "split-at-day-15", "as-next-month"]);
+export const ziweiLeapMonthRuleSchema = z.enum([
+	"as-current-month",
+	"split-at-day-15",
+	"as-next-month",
+]);
 
 /**
  * 十干四化表（戊、庚、壬三干有异说，见 `tables.ts#ZIWEI_SIHUA_TABLES`）。生年四化、自化、大限四化、流年四化
  * 都查同一张表。
  */
-export const ziweiSihuaTableSchema = z.enum(["quanji", "quanshu", "zhongzhou-wangtingzhi", "beipai-heluo"]);
+export const ziweiSihuaTableSchema = z.enum([
+	"quanji",
+	"quanshu",
+	"zhongzhou-wangtingzhi",
+	"beipai-heluo",
+]);
 
 /** 星曜亮度表（见 `tables.ts#ZIWEI_BRIGHTNESS_TABLE_NAMES`）。 */
 export const ziweiBrightnessTableSchema = z.enum(ZIWEI_BRIGHTNESS_TABLE_NAMES);
@@ -48,36 +59,40 @@ export const ziweiBrightnessTableSchema = z.enum(ZIWEI_BRIGHTNESS_TABLE_NAMES);
  *
  * author_guidance: AstroZi, 2026-12-02
  */
-export const DEFAULT_ZIWEI_SIHUA_TABLE = "quanji" as const satisfies z.infer<typeof ziweiSihuaTableSchema>;
+export const DEFAULT_ZIWEI_SIHUA_TABLE = "quanji" as const satisfies z.infer<
+	typeof ziweiSihuaTableSchema
+>;
 
 /**
  * 亮度表缺省值：iztro 的七级表。
  *
  * author_guidance: AstroZi, 2026-12-02
  */
-export const DEFAULT_ZIWEI_BRIGHTNESS_TABLE = "iztro" as const satisfies z.infer<typeof ziweiBrightnessTableSchema>;
+export const DEFAULT_ZIWEI_BRIGHTNESS_TABLE = "iztro" as const satisfies z.infer<
+	typeof ziweiBrightnessTableSchema
+>;
 
 const conventionFields = {
-  /**
-   * 晚子时（23:00–24:00）读当日还是次日的农历日。紫微只读时辰地支、不读时干，所以 `midnight-00`（子正换日）
-   * 与 `late-zi-same-day` 排出的盘相同：两者都把 23 点读成当日子时；快照回显调用方声明的那一个。
-   */
-  dayBoundaryRule: dayBoundaryRuleSchema,
-  yearBoundary: ziweiYearBoundarySchema,
-  leapMonthRule: ziweiLeapMonthRuleSchema,
-  sihuaTable: ziweiSihuaTableSchema,
-  brightnessTable: ziweiBrightnessTableSchema,
+	/**
+	 * 晚子时（23:00–24:00）读当日还是次日的农历日。紫微只读时辰地支、不读时干，所以 `midnight-00`（子正换日）
+	 * 与 `late-zi-same-day` 排出的盘相同：两者都把 23 点读成当日子时；快照回显调用方声明的那一个。
+	 */
+	dayBoundaryRule: dayBoundaryRuleSchema,
+	yearBoundary: ziweiYearBoundarySchema,
+	leapMonthRule: ziweiLeapMonthRuleSchema,
+	sihuaTable: ziweiSihuaTableSchema,
+	brightnessTable: ziweiBrightnessTableSchema,
 };
 
 /** 排盘输入的口径：`yearBoundary`、`sihuaTable`、`brightnessTable` 可省，省略时取对应的 `DEFAULT_*`。 */
 export const ziweiChartConventionsSchema = z
-  .object({
-    ...conventionFields,
-    yearBoundary: ziweiYearBoundarySchema.default(DEFAULT_ZIWEI_YEAR_BOUNDARY),
-    sihuaTable: ziweiSihuaTableSchema.default(DEFAULT_ZIWEI_SIHUA_TABLE),
-    brightnessTable: ziweiBrightnessTableSchema.default(DEFAULT_ZIWEI_BRIGHTNESS_TABLE),
-  })
-  .strict();
+	.object({
+		...conventionFields,
+		yearBoundary: ziweiYearBoundarySchema.default(DEFAULT_ZIWEI_YEAR_BOUNDARY),
+		sihuaTable: ziweiSihuaTableSchema.default(DEFAULT_ZIWEI_SIHUA_TABLE),
+		brightnessTable: ziweiBrightnessTableSchema.default(DEFAULT_ZIWEI_BRIGHTNESS_TABLE),
+	})
+	.strict();
 
 /** 快照里回显的口径：全部已落定，每项必填。 */
 export const ziweiResolvedConventionsSchema = z.object(conventionFields).strict();
@@ -104,30 +119,34 @@ export type ZiweiChartConventionsInput = z.input<typeof ziweiChartConventionsSch
  *   分界），本包不复刻混用。
  */
 export const IMPLEMENTED_ZIWEI_CONVENTIONS = Object.freeze({
-  dayBoundaryRule: Object.freeze(["zi-hour-23", "midnight-00", "late-zi-same-day"] as const),
-  yearBoundary: Object.freeze(ziweiYearBoundarySchema.options),
-  leapMonthRule: Object.freeze([
-    "as-current-month",
-    "split-at-day-15",
-    "as-next-month",
-  ] as const satisfies readonly ZiweiLeapMonthRule[]),
-  sihuaTable: Object.freeze(ziweiSihuaTableSchema.options),
-  brightnessTable: Object.freeze(ziweiBrightnessTableSchema.options),
+	dayBoundaryRule: Object.freeze(["zi-hour-23", "midnight-00", "late-zi-same-day"] as const),
+	yearBoundary: Object.freeze(ziweiYearBoundarySchema.options),
+	leapMonthRule: Object.freeze([
+		"as-current-month",
+		"split-at-day-15",
+		"as-next-month",
+	] as const satisfies readonly ZiweiLeapMonthRule[]),
+	sihuaTable: Object.freeze(ziweiSihuaTableSchema.options),
+	brightnessTable: Object.freeze(ziweiBrightnessTableSchema.options),
 });
 
 export type UnsupportedZiweiConvention = {
-  readonly field: keyof typeof IMPLEMENTED_ZIWEI_CONVENTIONS;
-  readonly value: string;
-  readonly implemented: readonly string[];
+	readonly field: keyof typeof IMPLEMENTED_ZIWEI_CONVENTIONS;
+	readonly value: string;
+	readonly implemented: readonly string[];
 };
 
 /** 列出声明了但本包没有实现的口径；空数组表示全部可算。 */
-export function unsupportedZiweiConventions(conventions: ZiweiChartConventions): UnsupportedZiweiConvention[] {
-  const out: UnsupportedZiweiConvention[] = [];
-  for (const field of Object.keys(IMPLEMENTED_ZIWEI_CONVENTIONS) as (keyof typeof IMPLEMENTED_ZIWEI_CONVENTIONS)[]) {
-    const implemented: readonly string[] = IMPLEMENTED_ZIWEI_CONVENTIONS[field];
-    const value = conventions[field];
-    if (!implemented.includes(value)) out.push({ field, value, implemented });
-  }
-  return out;
+export function unsupportedZiweiConventions(
+	conventions: ZiweiChartConventions,
+): UnsupportedZiweiConvention[] {
+	const out: UnsupportedZiweiConvention[] = [];
+	for (const field of Object.keys(
+		IMPLEMENTED_ZIWEI_CONVENTIONS,
+	) as (keyof typeof IMPLEMENTED_ZIWEI_CONVENTIONS)[]) {
+		const implemented: readonly string[] = IMPLEMENTED_ZIWEI_CONVENTIONS[field];
+		const value = conventions[field];
+		if (!implemented.includes(value)) out.push({ field, value, implemented });
+	}
+	return out;
 }

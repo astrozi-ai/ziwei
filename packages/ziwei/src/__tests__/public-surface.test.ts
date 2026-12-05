@@ -10,44 +10,49 @@ const PUBLISHED = publishedFiles();
 const PUBLIC_TESTS = publicTestFiles();
 
 const FORBIDDEN: readonly { name: string; pattern: RegExp }[] = [
-  { name: "hash-shaped hex", pattern: /\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,}\b/ },
-  { name: "private issue number", pattern: /(?:^|[^\w&])#\d+\b/ },
-  { name: "absolute path", pattern: /\/Users\/|\/home\/|\/root\/|[A-Z]:\\/ },
-  { name: "private repository path", pattern: /docs\/researches|_ops\/|_ref\/|vault\// },
-  // `[:]` 让这一行本身不被自己匹配到。
-  { name: "author_guidance not in the public form", pattern: /author_guidance[:](?! AstroZi, \d{4}-\d{2}-\d{2})/ },
+	{ name: "hash-shaped hex", pattern: /\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,}\b/ },
+	{ name: "private issue number", pattern: /(?:^|[^\w&])#\d+\b/ },
+	{ name: "absolute path", pattern: /\/Users\/|\/home\/|\/root\/|[A-Z]:\\/ },
+	{ name: "private repository path", pattern: /docs\/researches|_ops\/|_ref\/|vault\// },
+	// `[:]` 让这一行本身不被自己匹配到。
+	{
+		name: "author_guidance not in the public form",
+		pattern: /author_guidance[:](?! AstroZi, \d{4}-\d{2}-\d{2})/,
+	},
 ];
 
 describe("Given the files @iching/ziwei publishes to npm", () => {
-  test("When listed, Then they are the package sources plus README, package.json and tsconfig.build.json, without tests", () => {
-    const paths = PUBLISHED.map((file) => file.path);
-    expect(paths).toContain("src/index.ts");
-    expect(paths).toContain("README.md");
-    expect(paths.some((path) => path.includes("__tests__") || path.endsWith(".test.ts"))).toBe(false);
-  });
+	test("When listed, Then they are the package sources plus README, package.json and tsconfig.build.json, without tests", () => {
+		const paths = PUBLISHED.map((file) => file.path);
+		expect(paths).toContain("src/index.ts");
+		expect(paths).toContain("README.md");
+		expect(paths.some((path) => path.includes("__tests__") || path.endsWith(".test.ts"))).toBe(
+			false,
+		);
+	});
 
-  for (const { name, pattern } of FORBIDDEN) {
-    test(`When scanned for ${name}, Then no published file matches`, () => {
-      expect(hits(PUBLISHED, pattern)).toEqual([]);
-    });
-  }
+	for (const { name, pattern } of FORBIDDEN) {
+		test(`When scanned for ${name}, Then no published file matches`, () => {
+			expect(hits(PUBLISHED, pattern)).toEqual([]);
+		});
+	}
 });
 
 describe("Given the tests the public source repository carries", () => {
-  test("When listed, Then they leave out everything under __tests__/private", () => {
-    const paths = PUBLIC_TESTS.map((file) => file.path);
-    expect(paths).toContain("src/__tests__/chart.test.ts");
-    expect(paths).toContain("src/__tests__/public-surface.test.ts");
-    expect(paths.some((path) => path.includes("/private/"))).toBe(false);
-  });
+	test("When listed, Then they leave out everything under __tests__/private", () => {
+		const paths = PUBLIC_TESTS.map((file) => file.path);
+		expect(paths).toContain("src/__tests__/chart.test.ts");
+		expect(paths).toContain("src/__tests__/public-surface.test.ts");
+		expect(paths.some((path) => path.includes("/private/"))).toBe(false);
+	});
 
-  test("When their imports are read, Then none reaches into __tests__/private", () => {
-    expect(hits(PUBLIC_TESTS, /from\s+["']\.\/private\/|["']\.\.\/private\//)).toEqual([]);
-  });
+	test("When their imports are read, Then none reaches into __tests__/private", () => {
+		expect(hits(PUBLIC_TESTS, /from\s+["']\.\/private\/|["']\.\.\/private\//)).toEqual([]);
+	});
 
-  for (const { name, pattern } of FORBIDDEN) {
-    test(`When scanned for ${name}, Then no public test matches`, () => {
-      expect(hits(PUBLIC_TESTS, pattern)).toEqual([]);
-    });
-  }
+	for (const { name, pattern } of FORBIDDEN) {
+		test(`When scanned for ${name}, Then no public test matches`, () => {
+			expect(hits(PUBLIC_TESTS, pattern)).toEqual([]);
+		});
+	}
 });

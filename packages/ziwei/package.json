@@ -1,6 +1,6 @@
 {
   "name": "@iching/ziwei",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "紫微斗数确定性排盘：命宫、五行局、安星、四化、亮度、大限小限流年。只有盘面事实，不含解读。",
   "keywords": [
     "ziwei",
@@ -38,11 +38,10 @@
   "homepage": "https://github.com/astrozi-ai/ziwei#readme",
   "bugs": "https://github.com/astrozi-ai/ziwei/issues",
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "access": "public"
   },
   "dependencies": {
-    "@iching/core": "0.5.0"
+    "@iching/core": "0.6.0"
   },
   "peerDependencies": {
     "zod": "^4.6.0"

@@ -11,31 +11,49 @@ export const PACKAGE_ROOT = resolve(import.meta.dirname, "../..");
 export type PublicFile = { path: string; text: string };
 
 function walk(dir: string, keep: (path: string, isDir: boolean) => boolean): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(dir, entry.name);
-    if (!keep(path, entry.isDirectory())) return [];
-    return entry.isDirectory() ? walk(path, keep) : [path];
-  });
+	return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+		const path = join(dir, entry.name);
+		if (!keep(path, entry.isDirectory())) return [];
+		return entry.isDirectory() ? walk(path, keep) : [path];
+	});
 }
 
 function read(paths: string[]): PublicFile[] {
-  return paths.map((path) => ({ path: relative(PACKAGE_ROOT, path), text: readFileSync(path, "utf8") }));
+	return paths.map((path) => ({
+		path: relative(PACKAGE_ROOT, path),
+		text: readFileSync(path, "utf8"),
+	}));
 }
 
-const isTest = (path: string, isDir: boolean) => (isDir ? path.endsWith("__tests__") : path.endsWith(".test.ts"));
+const isTest = (path: string, isDir: boolean) =>
+	isDir ? path.endsWith("__tests__") : path.endsWith(".test.ts");
 
 /** npm 包里的文件。 */
 export function publishedFiles(): PublicFile[] {
-  const sources = walk(join(PACKAGE_ROOT, "src"), (path, isDir) => !isTest(path, isDir));
-  return read([...sources, join(PACKAGE_ROOT, "README.md"), join(PACKAGE_ROOT, "package.json"), join(PACKAGE_ROOT, "tsconfig.build.json")]);
+	const sources = walk(join(PACKAGE_ROOT, "src"), (path, isDir) => !isTest(path, isDir));
+	return read([
+		...sources,
+		join(PACKAGE_ROOT, "README.md"),
+		join(PACKAGE_ROOT, "package.json"),
+		join(PACKAGE_ROOT, "tsconfig.build.json"),
+	]);
 }
 
 /** 公开源码仓额外带的测试：`src/__tests__` 去掉 `private/`。 */
 export function publicTestFiles(): PublicFile[] {
-  return read(walk(join(PACKAGE_ROOT, "src", "__tests__"), (path, isDir) => !(isDir && path.endsWith("private"))));
+	return read(
+		walk(
+			join(PACKAGE_ROOT, "src", "__tests__"),
+			(path, isDir) => !(isDir && path.endsWith("private")),
+		),
+	);
 }
 
 /** 每个匹配行，写成 `路径:行号`。 */
 export function hits(files: PublicFile[], pattern: RegExp): string[] {
-  return files.flatMap((file) => file.text.split("\n").flatMap((line, index) => (pattern.test(line) ? [`${file.path}:${index + 1}`] : [])));
+	return files.flatMap((file) =>
+		file.text
+			.split("\n")
+			.flatMap((line, index) => (pattern.test(line) ? [`${file.path}:${index + 1}`] : [])),
+	);
 }

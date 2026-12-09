@@ -64,11 +64,11 @@ export const DEFAULT_ZIWEI_SIHUA_TABLE = "quanji" as const satisfies z.infer<
 >;
 
 /**
- * 亮度表缺省值：iztro 的七级表。
+ * 亮度表缺省值：《全书》卷二庙旺七级表。
  *
- * author_guidance: AstroZi, 2026-12-02
+ * author_guidance: AstroZi, 2026-12-06
  */
-export const DEFAULT_ZIWEI_BRIGHTNESS_TABLE = "iztro" as const satisfies z.infer<
+export const DEFAULT_ZIWEI_BRIGHTNESS_TABLE = "quanshu" as const satisfies z.infer<
 	typeof ziweiBrightnessTableSchema
 >;
 

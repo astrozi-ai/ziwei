@@ -110,7 +110,7 @@ export const ZIWEI_TABLE_SOURCES = Object.freeze({
 	birthYearSihua: ref(
 		"contested",
 		"constants/master-stars.ts#BIRTH_YEAR_SIHUA",
-		"十干四化。戊干（右机 / 阳机）、庚干（阳武阴同 / 阳武同阴 / 阳武府同 / 阳武同相）、壬干（左武 / 府武）流派有异说；本包做成四张预设（tables.ts#ZIWEI_SIHUA_TABLES），默认全集版即 AstroZi 现行表。author_guidance: AstroZi, 2026-12-02。",
+		"十干四化。戊干（右机 / 阳机）、庚干（阳武阴同 / 阳武同阴 / 阳武府同 / 阳武同相）、壬干（左武 / 府武）流派有异说；本包做成四张预设（tables.ts#ZIWEI_SIHUA_TABLES），默认全集版即 AstroZi 现行表。author_guidance: AstroZi, 2026-12-02。`quanshu` 预设的庚干「阳武同阴」，王亭之《紫微斗数讲义补注》上册 p83 注归为闽派（陆斌兆原文与维基文库《全书》卷二作「武阴同」，中州派师说「阳武府同」，北派「阳武同相」），预设名沿用。",
 	),
 	selfSihua: ref(
 		"unresolved",
@@ -119,8 +119,8 @@ export const ZIWEI_TABLE_SOURCES = Object.freeze({
 	),
 	starBrightness: ref(
 		"contested",
-		"tables.ts#IZTRO_BRIGHTNESS",
-		"庙旺得利平不陷七级；各家亮度表差异较大，“地”并入“不”。只用 iztro 2.6.5（MIT）的表（14 主星加昌曲火铃羊陀，左辅右弼等不评亮度）；AstroZi 旧表出处不明，不收。author_guidance: AstroZi, 2026-12-02。",
+		"brightness-tables.ts#QUANSHU_BRIGHTNESS / ZHONGZHOU_BRIGHTNESS",
+		"亮度按书分两张预设：《全书》卷二庙旺七级表（缺省，维基文库 oldid 1963110）与王亭之《中州派紫微斗数深造讲义》p327–p332 中州派庙陷表（五级加「闲」，「地」记「得」）。真相源以主要门派的书为准，iztro 只是开源实现，不作出处。中州表的星名对照、「地」的读法 contested；书中生月、生时两表印误，月系、时系星在中州表下没有亮度（unresolved）。author_guidance: AstroZi, 2026-12-06。",
 	),
 	majorPeriod: ref(
 		"unresolved",

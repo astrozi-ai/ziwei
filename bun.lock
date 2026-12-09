@@ -14,9 +14,9 @@
     },
     "packages/ziwei": {
       "name": "@iching/ziwei",
-      "version": "0.5.0",
+      "version": "0.7.0",
       "dependencies": {
-        "@iching/core": "0.6.0",
+        "@iching/core": "0.7.0",
       },
       "peerDependencies": {
         "zod": "^4.6.0",
@@ -46,7 +46,7 @@
 
     "@biomejs/cli-win32-x64": ["@biomejs/cli-win32-x64@2.6.9", "", { "os": "win32", "cpu": "x64" }, "sha512-mwarNc4GEg5JknsRaJDyJDFr4kICD7snsGM8yYFOoIHimSU1ekWNbcZ44QDa6/30fUZC9077wbBpXE8fp03aug=="],
 
-    "@iching/core": ["@iching/core@0.6.0", "", { "dependencies": { "timezonecomplete": "5.15.1", "tyme4ts": "1.5.6" }, "peerDependencies": { "zod": "^4.6.0" } }, "sha512-tfoJrMzdp0l7WmEgBivfHLWpqqBtSV5QmCiyE9S//bRZBP3a7atE4Nic7Z37OOjTC24AWBXfJ4zSrSSWm61U1g=="],
+    "@iching/core": ["@iching/core@0.7.0", "", { "dependencies": { "timezonecomplete": "5.15.1", "tyme4ts": "1.5.6" }, "peerDependencies": { "zod": "^4.6.0" } }, "sha512-Xm8uRSdMRH94m0M4Kt92PcgwLMHseXt64Dbbp1sYYPPlLTjjwIyN6VOeDhSsxrRCH3bXKw+38QJppulupLU3MA=="],
 
     "@iching/ziwei": ["@iching/ziwei@workspace:packages/ziwei"],
 

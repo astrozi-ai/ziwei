@@ -41,7 +41,7 @@ describe("Given the frozen public golden", () => {
 				chart.conventions.yearBoundary,
 				chart.conventions.sihuaTable,
 				chart.conventions.brightnessTable,
-			]).toEqual(["lunar-new-year", "quanji", "iztro"]);
+			]).toEqual(["lunar-new-year", "quanji", "quanshu"]);
 		}
 	});
 });

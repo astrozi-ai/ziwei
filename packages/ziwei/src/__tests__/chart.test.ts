@@ -1,10 +1,12 @@
-import { describe, expect, test } from "vitest";
 import { monthsOf, toGregorianBirth } from "@iching/core/calendar";
+import { describe, expect, test } from "vitest";
+import { QUANSHU_BRIGHTNESS, ZHONGZHOU_BRIGHTNESS } from "../brightness-tables.ts";
 import { calculateBirthYearSihua } from "../calculations/transformations.ts";
 import { calculateZiweiChart, ZiweiChartError, type ZiweiChartInput } from "../chart.ts";
 import { unsupportedZiweiConventions, type ZiweiChartConventions } from "../conventions.ts";
 import { ziweiChartSnapshotSchema } from "../snapshot.ts";
 import { ZIWEI_TABLE_SOURCES } from "../source-refs.ts";
+import { brightnessOf } from "../tables.ts";
 
 /** 本文件里的出生时刻都是按日历特征（年干、晚子时、闰月、春节前后等）挑的合成输入，不是任何人的生辰。 */
 
@@ -13,7 +15,7 @@ const CONVENTIONS: ZiweiChartConventions = {
 	yearBoundary: "lunar-new-year",
 	leapMonthRule: "as-current-month",
 	sihuaTable: "quanji",
-	brightnessTable: "iztro",
+	brightnessTable: "quanshu",
 };
 
 function clock(year: number, month: number, day: number, hour: number, minute = 0) {
@@ -102,7 +104,7 @@ describe("calculateZiweiChart — contract", () => {
 						"zhongzhou-wangtingzhi",
 						"beipai-heluo",
 					] as const) {
-						for (const brightnessTable of ["iztro"] as const) {
+						for (const brightnessTable of ["quanshu", "zhongzhou"] as const) {
 							const conventions = {
 								dayBoundaryRule,
 								yearBoundary,
@@ -130,6 +132,11 @@ describe("calculateZiweiChart — contract", () => {
 			refusal(() =>
 				chart({ conventions: { ...CONVENTIONS, brightnessTable: "astrozi-legacy" } as never }),
 			).code,
+		).toBe("ZIWEI_INPUT_INVALID");
+		// iztro 只是开源实现，不作亮度表的名字（作者 2026-12-06）；同一份数据现在叫 quanshu。
+		expect(
+			refusal(() => chart({ conventions: { ...CONVENTIONS, brightnessTable: "iztro" } as never }))
+				.code,
 		).toBe("ZIWEI_INPUT_INVALID");
 	});
 
@@ -360,27 +367,49 @@ describe("calculateZiweiChart — derived facts", () => {
 		expect(next.ziYearDouJunIndex).toBe((current.ziYearDouJunIndex + 11) % 12);
 	});
 
-	test("brightness reads the iztro table; stars it does not rate get null", () => {
-		const iztro = chart();
-		const ziwei = iztro.palaces.find((p) => p.mainStars.some((s) => s.name === "紫微"))!;
-		const ziweiIztro: Record<number, "平" | "旺" | "庙"> = { 0: "平", 3: "旺", 6: "庙" };
-		if (ziwei.branchIndex in ziweiIztro)
-			expect(ziwei.mainStars.find((s) => s.name === "紫微")!.brightness).toBe(
-				ziweiIztro[ziwei.branchIndex]!,
-			);
-		for (const palace of iztro.palaces) {
-			for (const star of palace.auxiliaryStars) {
-				if (["左辅", "右弼", "天魁", "天钺", "禄存", "天马"].includes(star.name))
-					expect(star.brightness).toBeNull();
+	test("brightness reads the declared book table; stars a table does not rate get null", () => {
+		const quanshu = chart();
+		const zhongzhou = chart({ conventions: { ...CONVENTIONS, brightnessTable: "zhongzhou" } });
+		for (const [snapshot, table] of [
+			[quanshu, "quanshu"],
+			[zhongzhou, "zhongzhou"],
+		] as const) {
+			for (const palace of snapshot.palaces) {
+				for (const star of [...palace.mainStars, ...palace.auxiliaryStars, ...palace.minorStars])
+					expect(star.brightness, `${table} ${star.name}`).toBe(
+						brightnessOf(table, star.name, palace.branchIndex),
+					);
+				for (const star of palace.mainStars) expect(star.brightness).not.toBeNull();
 			}
 		}
-		// 巨门辰戌：iztro 作陷。
-		for (const index of [4, 10]) {
-			const at = iztro.palaces[index]!.mainStars.find((s) => s.name === "巨门")?.brightness;
-			if (at !== undefined) expect(at).toBe("陷");
-		}
+		// 《全书》评禄存，不评辅弼魁钺天马；中州表评魁钺禄存天马，辅弼缺表。
+		for (const palace of quanshu.palaces)
+			for (const star of palace.auxiliaryStars) {
+				if (star.name === "禄存") expect(star.brightness).toBe("庙");
+				if (["左辅", "右弼", "天魁", "天钺", "天马"].includes(star.name))
+					expect(star.brightness).toBeNull();
+			}
+		for (const palace of zhongzhou.palaces)
+			for (const star of palace.auxiliaryStars) {
+				if (["天魁", "天钺", "禄存", "天马"].includes(star.name))
+					expect(star.brightness).not.toBeNull();
+				if (["左辅", "右弼", "文昌", "文曲"].includes(star.name))
+					expect(star.brightness).toBeNull();
+			}
 	});
 
+	test("book tables: 全书 matches its excerpt cells; 中州 has 闲 and maps 地 to 得", () => {
+		// 《全书》卷二：巨门辰戌落陷，紫微子平和。
+		expect(brightnessOf("quanshu", "巨门", 4)).toBe("陷");
+		expect(brightnessOf("quanshu", "紫微", 0)).toBe("平");
+		// 中州派 p327：太阳申闲；贪狼卯、天梁酉印作「地」，记得地。
+		expect(brightnessOf("zhongzhou", "太阳", 8)).toBe("闲");
+		expect(ZHONGZHOU_BRIGHTNESS.贪狼?.[3]).toBe("地");
+		expect(brightnessOf("zhongzhou", "贪狼", 3)).toBe("得");
+		expect(brightnessOf("zhongzhou", "天梁", 9)).toBe("得");
+		for (const name of Object.keys(ZHONGZHOU_BRIGHTNESS).concat(Object.keys(QUANSHU_BRIGHTNESS)))
+			expect(name.startsWith("化")).toBe(false);
+	});
 	test("四化 presets differ only on 戊、庚、壬, and every 四化 fact reads the declared table", () => {
 		const geng = (sihuaTable: ZiweiChartConventions["sihuaTable"]) =>
 			chart({ conventions: { ...CONVENTIONS, sihuaTable } }); // 2010 庚寅

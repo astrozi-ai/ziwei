@@ -1,9 +1,9 @@
+import { QUANSHU_BRIGHTNESS, ZHONGZHOU_BRIGHTNESS } from "./brightness-tables.ts";
 import { BIRTH_YEAR_SIHUA } from "./constants/master-stars.ts";
 
 /**
  * 可选的流派表：十干四化与星曜亮度。表名由口径 `sihuaTable`、`brightnessTable` 选，缺省值见 `conventions.ts`。
- * 每张表的流派归属与出处见 `ZIWEI_TABLE_SOURCES` 的 birthYearSihua、starBrightness；古籍原文尚未入库核对，
- * 所以仍是 contested。
+ * 每张表的流派归属与出处见 `ZIWEI_TABLE_SOURCES` 的 birthYearSihua、starBrightness。
  */
 
 export type SihuaRow = {
@@ -21,7 +21,8 @@ function withStems(base: SihuaTable, overrides: Record<string, SihuaRow>): Sihua
 /**
  * 十干四化预设（A 禄、B 权、C 科、D 忌）。甲乙丙丁己辛癸各派相同，只有戊、庚、壬有异说：
  * - `quanji`：全集版，即 AstroZi 现表。戊贪阴右机、庚阳武阴同、壬梁紫左武。
- * - `quanshu`：全书版。庚阳武同阴、壬梁紫府武。
+ * - `quanshu`：沿用的「全书版」名。庚阳武同阴、壬梁紫府武。庚干这一说王亭之《紫微斗数讲义补注》上册 p83 注归为
+ *   闽派；维基文库《全书》卷二作「庚日武阴同」（同 `quanji`）。
  * - `zhongzhou-wangtingzhi`：王亭之中州派讲义。戊贪阴阳机、庚阳武府同、壬梁紫府武。
  * - `beipai-heluo`：北派河洛。庚阳武同相。
  */
@@ -43,42 +44,20 @@ export const ZIWEI_SIHUA_TABLES = Object.freeze({
 
 export type ZiweiSihuaTableName = keyof typeof ZIWEI_SIHUA_TABLES;
 
-export type BrightnessLabel = "庙" | "旺" | "得" | "利" | "平" | "不" | "陷";
+/** 快照里的亮度：《全书》七级加中州派的「闲」。 */
+export type BrightnessLabel = "庙" | "旺" | "得" | "利" | "平" | "不" | "闲" | "陷";
 
 /**
- * iztro 2.6.5 `data/stars.ts` 的亮度表（MIT），按子丑寅卯辰巳午未申酉戌亥重排（iztro 以寅为第 0 宫）。
- * 只覆盖十四主星与昌曲火铃羊陀；`null` 是 iztro 留空的格（擎羊、陀罗落不到的宫）。
+ * 亮度表，按书命名（见 `brightness-tables.ts`）：
+ * - `quanshu`：《全书》卷二庙旺七级表，缺省。十四主星与昌曲、禄存、火铃、羊陀；其余星给 `null`。
+ * - `zhongzhou`：王亭之《深造讲义》p327–p332 的中州派庙陷表，五级加「闲」；书里的「地」记「得」。
  */
-const IZTRO_BRIGHTNESS: Readonly<Record<string, readonly (BrightnessLabel | null)[]>> =
-	Object.freeze({
-		紫微: ["平", "庙", "旺", "旺", "得", "旺", "庙", "庙", "旺", "旺", "得", "旺"],
-		天机: ["庙", "陷", "得", "旺", "利", "平", "庙", "陷", "得", "旺", "利", "平"],
-		太阳: ["陷", "不", "旺", "庙", "旺", "旺", "旺", "得", "得", "平", "不", "陷"],
-		武曲: ["旺", "庙", "得", "利", "庙", "平", "旺", "庙", "得", "利", "庙", "平"],
-		天同: ["旺", "不", "利", "平", "平", "庙", "陷", "不", "旺", "平", "平", "庙"],
-		廉贞: ["平", "利", "庙", "平", "利", "陷", "平", "利", "庙", "平", "利", "陷"],
-		天府: ["庙", "庙", "庙", "得", "庙", "得", "旺", "庙", "得", "旺", "庙", "得"],
-		太阴: ["庙", "庙", "旺", "陷", "陷", "陷", "不", "不", "利", "旺", "旺", "庙"],
-		贪狼: ["旺", "庙", "平", "利", "庙", "陷", "旺", "庙", "平", "利", "庙", "陷"],
-		巨门: ["旺", "不", "庙", "庙", "陷", "旺", "旺", "不", "庙", "庙", "陷", "旺"],
-		天相: ["庙", "庙", "庙", "陷", "得", "得", "庙", "得", "庙", "陷", "得", "得"],
-		天梁: ["庙", "旺", "庙", "庙", "庙", "陷", "庙", "旺", "陷", "得", "庙", "陷"],
-		七杀: ["旺", "庙", "庙", "旺", "庙", "平", "旺", "庙", "庙", "旺", "庙", "平"],
-		破军: ["庙", "旺", "得", "陷", "旺", "平", "庙", "旺", "得", "陷", "旺", "平"],
-		文昌: ["得", "庙", "陷", "利", "得", "庙", "陷", "利", "得", "庙", "陷", "利"],
-		文曲: ["得", "庙", "平", "旺", "得", "庙", "陷", "旺", "得", "庙", "陷", "旺"],
-		火星: ["陷", "得", "庙", "利", "陷", "得", "庙", "利", "陷", "得", "庙", "利"],
-		铃星: ["陷", "得", "庙", "利", "陷", "得", "庙", "利", "陷", "得", "庙", "利"],
-		擎羊: ["陷", "庙", null, "陷", "庙", null, "陷", "庙", null, "陷", "庙", null],
-		陀罗: [null, "庙", "陷", null, "庙", "陷", null, "庙", "陷", null, "庙", "陷"],
-	});
-
-/**
- * 亮度表。只有 `iztro`：七级庙旺得利平不陷，与 iztro、紫微家的表一致（后者称按全书〈命宫〉校对）。表外的星
- * （左辅右弼、魁钺、禄存、天马与杂曜）没有亮度，给 `null`。
- */
-export const ZIWEI_BRIGHTNESS_TABLE_NAMES = ["iztro"] as const;
+export const ZIWEI_BRIGHTNESS_TABLE_NAMES = ["quanshu", "zhongzhou"] as const;
 export type ZiweiBrightnessTableName = (typeof ZIWEI_BRIGHTNESS_TABLE_NAMES)[number];
+
+const BRIGHTNESS_TABLES: Readonly<
+	Record<ZiweiBrightnessTableName, Readonly<Record<string, readonly (string | null)[]>>>
+> = Object.freeze({ quanshu: QUANSHU_BRIGHTNESS, zhongzhou: ZHONGZHOU_BRIGHTNESS });
 
 /** 某颗星在某宫的亮度；表里没有这颗星或这一格留空时返回 `null`。 */
 export function brightnessOf(
@@ -86,5 +65,6 @@ export function brightnessOf(
 	star: string,
 	palaceIndex: number,
 ): BrightnessLabel | null {
-	return IZTRO_BRIGHTNESS[star]?.[palaceIndex] ?? null;
+	const cell = BRIGHTNESS_TABLES[table][star]?.[palaceIndex] ?? null;
+	return cell === "地" ? "得" : (cell as BrightnessLabel | null);
 }

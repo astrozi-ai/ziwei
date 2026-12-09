@@ -5,7 +5,7 @@ import { calculateZiweiYearlyFortune } from "../fortune.ts";
 import type { ZiweiChartSnapshot, ZiweiPalace } from "../snapshot.ts";
 
 /**
- * 公开 golden：`@iching/ziwei` 自己在默认口径（春节换年、全集四化、iztro 亮度）下排出的盘，冻结成
+ * 公开 golden：`@iching/ziwei` 自己在默认口径（春节换年、全集四化、《全书》亮度）下排出的盘，冻结成
  * `public-golden.json`，任何人都能重跑核对。输入由固定种子的伪随机数生成，不是谁的生辰。
  * 改了排盘结果就要重新生成：`bun run src/__tests__/public-golden.ts --write`，并在提交里说明为什么变。
  */

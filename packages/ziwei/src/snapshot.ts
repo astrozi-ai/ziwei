@@ -39,7 +39,7 @@ const palaceNameSchema = z.enum([
 	"福德",
 	"父母",
 ]);
-const brightnessSchema = z.enum(["庙", "旺", "得", "利", "平", "不", "陷"]);
+const brightnessSchema = z.enum(["庙", "旺", "得", "利", "平", "不", "闲", "陷"]);
 const sihuaSchema = z.enum(["禄", "权", "科", "忌"]);
 
 export const wallClockSchema = z

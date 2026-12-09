@@ -53,6 +53,8 @@ export type {
 } from "./support-stars.ts";
 export type { WallClock, ZiweiChartSnapshot, ZiweiPalace } from "./snapshot.ts";
 export { ZIWEI_TABLE_SOURCES } from "./source-refs.ts";
-export { brightnessOf, ZIWEI_SIHUA_TABLES } from "./tables.ts";
+export { brightnessOf, ZIWEI_BRIGHTNESS_TABLE_NAMES, ZIWEI_SIHUA_TABLES } from "./tables.ts";
+export { QUANSHU_BRIGHTNESS, ZHONGZHOU_BRIGHTNESS } from "./brightness-tables.ts";
+export type { QuanshuBrightnessCell, ZhongzhouBrightnessCell } from "./brightness-tables.ts";
 export type { BrightnessLabel, SihuaRow, SihuaTable } from "./tables.ts";
 export type { ZiweiTableSourceRef } from "./source-refs.ts";
